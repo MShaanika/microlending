@@ -16,6 +16,21 @@
 
 <?php if (!$cards): ?>
   <div class="alert alert-success mt-3 mb-0">Nothing to answer right now. Thank you.</div>
+<?php else: ?>
+  <?php /* the theme's wrapper hides overflow, which stops the search box from staying on screen; "clip" crops the same way without doing that */ ?>
+  <style>#main-wrapper { overflow: clip; }</style>
+  <div class="card mt-3 mb-0 shadow-sm" id="followupSearchBar" style="position:sticky;z-index:5;">
+    <div class="card-body py-2">
+      <div class="input-group">
+        <span class="input-group-text"><i class="mdi mdi-magnify fs-5" aria-hidden="true"></i></span>
+        <input type="search" id="followupSearch" class="form-control" autocomplete="off" aria-label="Search clients"
+               placeholder="Search by client name, phone or application number">
+        <button type="button" id="followupSearchClear" class="btn btn-outline-secondary d-none">Clear</button>
+      </div>
+      <div class="small text-muted mt-1 d-none" id="followupSearchCount" role="status"></div>
+    </div>
+  </div>
+  <div class="alert alert-warning mt-3 mb-0 d-none" id="followupSearchNone">No client here matches your search. A client whose question waits for a later date is not listed.</div>
 <?php endif; ?>
 
 <?php foreach ($cards as $c): ?>
@@ -26,7 +41,8 @@
     $asked = (float) ($f['requested_amount'] ?? 0);
     $termAsked = (int) ($f['requested_term_months'] ?? 1);
   ?>
-  <div class="card mt-3 <?= $q['attention'] ? 'border-danger' : '' ?>">
+  <div class="card mt-3 <?= $q['attention'] ? 'border-danger' : '' ?>" data-followup-card
+       data-search="<?= e($name . ' ' . $f['application_no']) ?>" data-phone="<?= e($f['applicant_phone'] ?? '') ?>">
     <div class="card-body">
       <div class="d-flex justify-content-between flex-wrap gap-2">
         <div>
@@ -57,3 +73,68 @@
     </div>
   </div>
 <?php endforeach; ?>
+
+<?php if ($cards): ?>
+<script>
+(function () {
+  var box = document.getElementById('followupSearch');
+  var bar = document.getElementById('followupSearchBar');
+  var clear = document.getElementById('followupSearchClear');
+  var count = document.getElementById('followupSearchCount');
+  var none = document.getElementById('followupSearchNone');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('[data-followup-card]'));
+  var KEY = 'loanQuestionsSearch';
+
+  function plain(text) {
+    return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  // +264 81 ..., 264 81 ... and 081 ... are the same number
+  function localDigits(text) {
+    return String(text).replace(/\D/g, '').replace(/^(00)?264/, '').replace(/^0/, '');
+  }
+
+  function filter() {
+    var query = plain(box.value);
+    var words = query ? query.split(' ') : [];
+    var digits = /^[\d\s+()-]+$/.test(query) ? localDigits(query) : '';
+    var shown = 0;
+    cards.forEach(function (card) {
+      var text = plain(card.getAttribute('data-search'));
+      var match = words.every(function (w) { return text.indexOf(w) !== -1; })
+        || (digits.length >= 3 && localDigits(card.getAttribute('data-phone')).indexOf(digits) !== -1);
+      card.classList.toggle('d-none', !match);
+      if (match) { shown++; }
+    });
+    clear.classList.toggle('d-none', !query);
+    count.classList.toggle('d-none', !query);
+    count.textContent = 'Showing ' + shown + ' of ' + cards.length;
+    none.classList.toggle('d-none', shown > 0);
+    // kept for this browser tab, so the same client is still on screen after saving an answer
+    try { sessionStorage.setItem(KEY, box.value); } catch (e) {}
+  }
+
+  // stay just under the fixed top bar while scrolling
+  function place() {
+    var top = document.querySelector('.topbar');
+    var fixed = top && ['fixed', 'sticky'].indexOf(getComputedStyle(top).position) !== -1;
+    bar.style.top = (fixed ? top.offsetHeight : 0) + 'px';
+  }
+
+  // typing while far down the list: bring the first match up to the search box
+  function showFirst() {
+    var first = cards.filter(function (c) { return !c.classList.contains('d-none'); })[0] || none;
+    var gap = first.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 16;
+    if (gap < 0) { window.scrollBy(0, gap); }
+  }
+
+  box.addEventListener('input', function () { filter(); showFirst(); });
+  box.addEventListener('keydown', function (e) { if (e.key === 'Escape') { box.value = ''; filter(); } });
+  clear.addEventListener('click', function () { box.value = ''; filter(); box.focus(); });
+  window.addEventListener('resize', place);
+  window.addEventListener('load', place); // the theme fixes the top bar only after this script has run
+  place();
+  try { box.value = sessionStorage.getItem(KEY) || ''; } catch (e) {}
+  filter();
+})();
+</script>
+<?php endif; ?>
