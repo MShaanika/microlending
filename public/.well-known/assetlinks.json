@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.soliddesert.app",
+      "sha256_cert_fingerprints": ["89:76:4F:32:C8:9C:9D:A8:67:80:67:D2:F4:F8:AA:B2:6F:F4:0E:B4:0B:11:FA:20:2C:79:DE:2B:62:59:CF:B5"]
+    }
+  }
+]
