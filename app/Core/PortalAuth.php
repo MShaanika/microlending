@@ -87,6 +87,7 @@ class PortalAuth
             'path' => '/',
             'httponly' => true,
             'samesite' => 'Lax',
+            'secure' => self::isHttps(),
         ]);
 
         $db->prepare("UPDATE borrower_portal_users SET last_login = NOW() WHERE id = ?")->execute([$portalUser['id']]);
@@ -125,10 +126,16 @@ class PortalAuth
             'path' => '/',
             'httponly' => true,
             'samesite' => 'Lax',
+            'secure' => self::isHttps(),
         ]);
 
         self::$resolved = false;
         self::$cachedUser = null;
+    }
+
+    private static function isHttps(): bool
+    {
+        return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') == 443;
     }
 
     public static function logout(): void

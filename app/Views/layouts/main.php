@@ -28,6 +28,7 @@ $footerTagline = $company['footer_tagline'] ?? 'Your trusted Loan Manager';
   <link href="<?= asset('assets/libs/datatables.net-bs4/css/dataTables.bootstrap4.min.css') ?>" rel="stylesheet" />
   <link href="<?= asset('assets/extra-libs/datatables-buttons/css/buttons.bootstrap4.min.css') ?>" rel="stylesheet" />
   <link href="<?= asset('assets/libs/select2/dist/css/select2.min.css') ?>" rel="stylesheet" />
+  <?php require ROOT_PATH . '/app/Views/partials/app_head.php'; ?>
 
   <style>
     .sidebar-nav ul .sidebar-item .sidebar-link { font-size:15px; }
@@ -181,6 +182,22 @@ $footerTagline = $company['footer_tagline'] ?? 'Your trusted Loan Manager';
       #main-wrapper[data-sidebartype="mini-sidebar"].show-sidebar .left-sidebar .sidebar-footer {
         left: 0 !important;
       }
+    }
+
+    /* Phones: a bottom bar for the everyday screens (the full menu stays behind "Menu"). Its z-index is below the
+       slide-in sidebar, which must cover it when open. */
+    .app-tabs { display: none; }
+    @media screen and (max-width: 767px) {
+      .app-tabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: #fff;
+        border-top: 1px solid rgba(0,0,0,.08); padding-bottom: env(safe-area-inset-bottom); }
+      .app-tabs a { flex: 1; text-align: center; padding: 6px 2px; font-size: 11px; color: #67757c; line-height: 1.4; }
+      .app-tabs a i { display: block; font-size: 21px; line-height: 1.3; }
+      .app-tabs a.active { color: <?= e($primaryColor) ?>; font-weight: 600; }
+      .footer { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+      /* the decorative photo makes small screens hard to read */
+      .page-wrapper { background-image: none; background-color: #f4f6f9; }
+      /* below 16px an iPhone zooms the whole page when a field is tapped */
+      input.form-control, select.form-select, select.form-control, textarea.form-control { font-size: 16px; }
     }
   </style>
 </head>
@@ -925,6 +942,26 @@ $footerTagline = $company['footer_tagline'] ?? 'Your trusted Loan Manager';
 </div>
 
 <?php (static function (): void { require VIEW_PATH . '/layouts/_loan_question_popup.php'; })(); // in its own scope so it cannot overwrite the page's variables ?>
+<?php
+  $appTabs = array_values(array_filter([
+      Auth::can('dashboard.view') ? ['/dashboard', 'mdi-view-dashboard', 'Home'] : null,
+      Auth::can('borrowers.view') ? ['/borrowers', 'mdi-account-multiple', 'Clients'] : null,
+      Auth::can('loans.view') ? ['/loans', 'mdi-cash-multiple', 'Loans'] : null,
+      Auth::can('collections.view') ? ['/payments', 'mdi-credit-card', 'Payments'] : null,
+      Auth::can('referrals.submit') && !Auth::can('loans.view') ? ['/my/referrals', 'mdi-account-plus', 'Referrals'] : null,
+  ]));
+  $requestPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+?>
+<nav class="app-tabs no-print" aria-label="Quick navigation">
+  <?php foreach ($appTabs as [$tabPath, $tabIcon, $tabLabel]): ?>
+    <?php $tabUrl = (string) parse_url(url($tabPath), PHP_URL_PATH); ?>
+    <a href="<?= url($tabPath) ?>" class="<?= ($requestPath === $tabUrl || ($tabPath !== '/dashboard' && str_starts_with($requestPath, $tabUrl . '/'))) ? 'active' : '' ?>">
+      <i class="mdi <?= $tabIcon ?>"></i><?= $tabLabel ?>
+    </a>
+  <?php endforeach; ?>
+  <a href="#" role="button" data-app-menu><i class="mdi mdi-menu"></i>Menu</a>
+</nav>
+
 <script>window.APP_BASE_URL = <?= json_encode(url('')) ?>;</script>
 <script src="<?= asset('assets/libs/jquery/dist/jquery.min.js') ?>"></script>
 <script src="<?= asset('assets/libs/select2/dist/js/select2.min.js') ?>"></script>
@@ -956,6 +993,7 @@ $footerTagline = $company['footer_tagline'] ?? 'Your trusted Loan Manager';
 
 <script>
   $('.preloader').fadeOut();
+  $('[data-app-menu]').on('click', function (e) { e.preventDefault(); e.stopPropagation(); document.querySelector('.nav-toggler').click(); });
 
   if (typeof feather !== 'undefined') {
     feather.replace();

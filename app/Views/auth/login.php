@@ -22,6 +22,7 @@ $primaryColor = $company['primary_color'] ?? '#25a9e0';
     <link rel="icon" type="image/png" href="<?= $faviconUrl ?>">
     <link href="<?= asset('dist/css/style.min.css') ?>" rel="stylesheet">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <?php require ROOT_PATH . '/app/Views/partials/app_head.php'; ?>
     <style>
         .btn-info { background-color: <?= htmlspecialchars($primaryColor, ENT_QUOTES, 'UTF-8') ?> !important; border-color: <?= htmlspecialchars($primaryColor, ENT_QUOTES, 'UTF-8') ?> !important; }
         .btn-info:hover { filter: brightness(90%); }
@@ -70,12 +71,12 @@ $primaryColor = $company['primary_color'] ?? '#25a9e0';
                     <?= csrf_field() ?>
 
                     <div class="form-group mb-3">
-                        <input class="form-control" name="login" type="text" required placeholder="Username or Email">
+                        <input class="form-control" name="login" type="text" required placeholder="Username or Email" autocomplete="username" autocapitalize="none">
                     </div>
 
                     <div class="form-group mb-4">
                         <div class="input-group">
-                            <input class="form-control" name="password" id="loginPassword" type="password" required placeholder="Password">
+                            <input class="form-control" name="password" id="loginPassword" type="password" required placeholder="Password" autocomplete="current-password">
                             <button class="btn btn-outline-secondary" type="button" id="toggleLoginPassword" tabindex="-1" aria-label="Show/hide password">
                                 <i class="fa fa-eye"></i>
                             </button>
@@ -103,6 +104,8 @@ $primaryColor = $company['primary_color'] ?? '#25a9e0';
                     </div>
 
                 </form>
+                <?php require ROOT_PATH . '/app/Views/partials/app_install.php'; ?>
+                <div data-app-only hidden class="text-center"><a class="small" href="<?= url('/start?choose=1') ?>">&larr; Choose another sign-in</a></div>
             </div>
 
         </div>

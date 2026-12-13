@@ -28,6 +28,7 @@ $primaryColor = $company['primary_color'] ?? '#25a9e0';
         .auth-box a.link { color: <?= htmlspecialchars($primaryColor, ENT_QUOTES, 'UTF-8') ?> !important; }
         .preloader { display: flex; align-items: center; justify-content: center; }
     </style>
+    <?php require ROOT_PATH . '/app/Views/partials/app_head.php'; ?>
 </head>
 
 <body>

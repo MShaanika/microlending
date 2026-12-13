@@ -10,10 +10,11 @@ $success = class_exists(Session::class) ? Session::flash('success') : null;
 <html dir="ltr" lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Forgot Password | Micro Lending System</title>
+    <title>Forgot Password | Solid Desert</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="icon" type="image/png" href="<?= asset('assets/images/favicon.png') ?>">
+    <?php require VIEW_PATH . '/partials/app_head.php'; ?>
     <link href="<?= asset('dist/css/style.min.css') ?>" rel="stylesheet">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <style>

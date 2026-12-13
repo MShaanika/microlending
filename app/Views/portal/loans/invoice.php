@@ -5,14 +5,21 @@ use App\Core\Session;
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <?php require ROOT_PATH . '/app/Views/partials/app_head.php'; ?>
   <title><?= e($title) ?></title>
   <link href="<?= asset('dist/css/style.min.css') ?>" rel="stylesheet">
   <style>
     body { padding: 30px; }
-    .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
+    .invoice-header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
     .invoice-header h2 { margin-bottom: 4px; }
     table.invoice-table th, table.invoice-table td { padding: 6px 10px; }
+    @media screen and (max-width: 575px) {
+      body { padding: 14px; }
+      .no-print .btn { margin-bottom: 6px; }
+    }
     @media print {
+      .table-responsive { overflow: visible !important; }
       .no-print { display: none !important; }
       body { padding: 0; }
     }
@@ -41,14 +48,14 @@ use App\Core\Session;
 </div>
 
 <div class="row mb-4">
-  <div class="col-6">
+  <div class="col-12 col-sm-6 mb-3">
     <h5>Client</h5>
     <p class="mb-0"><?= e($borrower['first_name'] . ' ' . $borrower['last_name']) ?></p>
     <p class="mb-0"><?= e($borrower['borrower_no']) ?></p>
     <p class="mb-0"><?= e($borrower['phone'] ?: '') ?></p>
     <p class="mb-0"><?= e($borrower['physical_address'] ?: '') ?></p>
   </div>
-  <div class="col-6 text-end">
+  <div class="col-12 col-sm-6 text-sm-end">
     <h5>Loan Summary</h5>
     <p class="mb-0">Product: <?= e($loan['product_name']) ?></p>
     <?php $s = $summary ?? \App\Services\LoanStatementSummary::build($loan, $schedule, $ledger); ?>
@@ -71,6 +78,7 @@ use App\Core\Session;
   $colSum = fn (string $col) => array_sum(array_map('floatval', array_column($schedule, $col)));
 ?>
 
+<div class="table-responsive">
 <table class="table table-bordered invoice-table">
   <thead class="table-light">
     <tr><th>#</th><th>Due Date</th><th>Opening Principal</th><th>Principal</th><th>Interest</th><th>Penalty Interest</th><th>Fees</th><th>Total Due</th><th>Paid</th><th>Closing Principal</th><th>Status</th></tr>
@@ -109,12 +117,14 @@ use App\Core\Session;
     </tr>
   </tfoot>
 </table>
+</div>
 <p class="text-muted small mt-2"><?= e(\App\Services\LoanStatementSummary::scheduleNote($s)) ?></p>
 
 <h4 class="mt-4">Loan Statement (Transaction History)</h4>
 <?php if (!empty($ledger['notice'])): ?>
   <p class="alert alert-warning small mb-2"><?= e($ledger['notice']) ?></p>
 <?php endif; ?>
+<div class="table-responsive">
 <table class="table table-bordered invoice-table">
   <thead class="table-light">
     <tr><th>Date</th><th>Type</th><th>Description</th><th class="text-end">Debit</th><th class="text-end">Credit</th><th class="text-end">Balance</th></tr>
@@ -138,6 +148,7 @@ use App\Core\Session;
     </tr>
   </tfoot>
 </table>
+</div>
 
 <p class="text-muted small mt-4">This is a system-generated statement and does not require a signature.</p>
 

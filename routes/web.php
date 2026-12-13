@@ -1362,6 +1362,8 @@ $router->post('/fixed-assets/{id}/status', [AssetController::class, 'changeStatu
 $router->post('/fixed-assets/{id}/dispose', [AssetController::class, 'dispose']);
 
 // Borrower self-service portal (separate auth from staff /login)
+$router->get('/start', [\App\Controllers\AppController::class, 'start']);
+$router->get('/sw.js', [\App\Controllers\AppController::class, 'serviceWorker']);
 $router->get('/portal/login', [PortalAuthController::class, 'showLogin']);
 $router->post('/portal/login', [PortalAuthController::class, 'login']);
 $router->get('/portal/logout', [PortalAuthController::class, 'logout']);

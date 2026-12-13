@@ -8,10 +8,11 @@ $error = class_exists(Session::class) ? Session::flash('error') : null;
 <html dir="ltr" lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Reset Password | Micro Lending System</title>
+    <title>Reset Password | Solid Desert</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="icon" type="image/png" href="<?= asset('assets/images/favicon.png') ?>">
+    <?php require VIEW_PATH . '/partials/app_head.php'; ?>
     <link href="<?= asset('dist/css/style.min.css') ?>" rel="stylesheet">
     <style>
         .preloader { display: flex; align-items: center; justify-content: center; }

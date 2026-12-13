@@ -10,10 +10,11 @@ $success = class_exists(Session::class) ? Session::flash('success') : null;
 <html dir="ltr" lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Client Portal Login | Micro Lending System</title>
+    <title>Client Portal Login | Solid Desert</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="icon" type="image/png" href="<?= asset('assets/images/favicon.png') ?>">
+    <?php require VIEW_PATH . '/partials/app_head.php'; ?>
     <link href="<?= asset('dist/css/style.min.css') ?>" rel="stylesheet">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <style>
@@ -34,7 +35,7 @@ $success = class_exists(Session::class) ? Session::flash('success') : null;
         <div class="auth-box p-4 bg-white rounded shadow">
 
             <div class="logo text-center">
-                <img src="<?= asset('assets/images/logo-icon.png') ?>" alt="logo" style="height:48px" class="mb-2">
+                <img src="<?= asset('assets/images/app/icon-192.png') ?>" alt="Solid Desert" style="height:72px" class="mb-2">
                 <h3 class="box-title mb-3">Client Portal</h3>
                 <p class="text-muted">View your loans, schedules and payments</p>
             </div>
@@ -55,11 +56,11 @@ $success = class_exists(Session::class) ? Session::flash('success') : null;
                 <?= csrf_field() ?>
 
                 <div class="form-group mb-3">
-                    <input class="form-control" name="username" type="text" required placeholder="Username">
+                    <input class="form-control" name="username" type="text" required placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off">
                 </div>
 
                 <div class="form-group mb-3">
-                    <input class="form-control" name="password" type="password" required placeholder="Password">
+                    <input class="form-control" name="password" type="password" required placeholder="Password" autocomplete="current-password">
                 </div>
 
                 <div class="form-group mb-0 text-end">
@@ -75,6 +76,9 @@ $success = class_exists(Session::class) ? Session::flash('success') : null;
                         Log In
                     </button>
                 </div>
+
+                <?php require VIEW_PATH . '/partials/app_install.php'; ?>
+                <div data-app-only hidden class="text-center"><a class="small" href="<?= url('/start?choose=1') ?>">&larr; Choose another sign-in</a></div>
 
                 <div class="form-group mb-0 mt-2 text-center">
                     <p class="small text-muted">Don't have portal access? Ask your loan officer to set it up for you.</p>

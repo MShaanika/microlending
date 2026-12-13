@@ -1,0 +1,21 @@
+{
+  "id": "../start",
+  "name": "Solid Desert",
+  "short_name": "Solid Desert",
+  "description": "Solid Desert: your loans, payments, requests and statements.",
+  "start_url": "../start",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#5c5957",
+  "icons": [
+    { "src": "assets/images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Staff sign in", "url": "../login" },
+    { "name": "Client sign in", "url": "../portal/dashboard" }
+  ]
+}
